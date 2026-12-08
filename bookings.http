@@ -1,0 +1,55 @@
+@host = http://localhost:3000/v1
+
+### 1. อ่านรายการจองห้องประชุมทั้งหมดแบบแบ่งหน้า (คาดหวังรหัส 200)
+GET {{host}}/bookings?page=1&limit=5
+
+### 2. กรองการจองด้วย room และ date พร้อมกัน (คาดหวังรหัส 200)
+GET {{host}}/bookings?room=R301&date=2026-12-10
+
+### 3. ค้นหาการจองจากชื่อผู้จอง ไม่แยกตัวพิมพ์ใหญ่เล็ก (คาดหวังรหัส 200)
+GET {{host}}/bookings/search?q=สมชาย
+
+### 4. อ่านรายการจองรายตัวตามรหัส (คาดหวังรหัส 200)
+GET {{host}}/bookings/1
+
+### 5. สร้างรายการจองใหม่ (คาดหวังรหัส 201)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R401",
+  "bookedBy": "กิตติศักดิ์ ใจกล้า",
+  "date": "2026-12-15",
+  "startHour": 10,
+  "hours": 2
+}
+
+### 6. แก้ไขข้อมูลบางส่วนของการจอง (คาดหวังรหัส 200)
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{
+  "startHour": 11,
+  "hours": 3
+}
+
+### 7. ลบรายการจองตามรหัส (คาดหวังรหัส 204 และไม่มี Body)
+DELETE {{host}}/bookings/11
+
+### 8. [ข้อมูลผิด 1] date ไม่ตรงรูปแบบ YYYY-MM-DD (คาดหวังรหัส 400)
+GET {{host}}/bookings?date=10-12-2026
+
+### 9. [ข้อมูลผิด 2] สร้างรายการจองที่ startHour อยู่นอกช่วง 8-18 (คาดหวังรหัส 400)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "ทดสอบ ชั่วโมง",
+  "date": "2026-12-15",
+  "startHour": 20,
+  "hours": 1
+}
+
+### 10. [ไม่พบข้อมูล] ระบุ id ที่ไม่มีอยู่จริง (คาดหวังรหัส 404)
+GET {{host}}/bookings/99

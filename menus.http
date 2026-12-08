@@ -1,0 +1,55 @@
+@host = http://localhost:3000/v1
+
+### 1. อ่านรายการอาหารทั้งหมดแบบแบ่งหน้า (คาดหวังรหัส 200)
+GET {{host}}/menus?page=1&limit=5
+
+### 2. กรองรายการอาหารด้วย shop และ maxPrice พร้อมกัน (คาดหวังรหัส 200)
+GET {{host}}/menus?shop=ป้าหน่อย&maxPrice=50
+
+### 3. ค้นหารายการอาหารจากชื่ออาหารและชื่อร้าน ไม่แยกตัวพิมพ์ใหญ่เล็ก (คาดหวังรหัส 200)
+GET {{host}}/menus/search?q=ต้มยำ
+
+### 4. อ่านรายการอาหารรายตัวตามรหัส (คาดหวังรหัส 200)
+GET {{host}}/menus/1
+
+### 5. สร้างรายการอาหารใหม่ (คาดหวังรหัส 201)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ข้าวหมูแดงหมูกรอบ",
+  "shop": "ร้านป้าหน่อย",
+  "category": "rice",
+  "price": 55,
+  "spicyLevel": 1
+}
+
+### 6. แก้ไขข้อมูลบางส่วนของรายการอาหาร (คาดหวังรหัส 200)
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{
+  "price": 55,
+  "spicyLevel": 4
+}
+
+### 7. ลบรายการอาหารตามรหัส (คาดหวังรหัส 204 และไม่มี Body)
+DELETE {{host}}/menus/11
+
+### 8. [ข้อมูลผิด 1] maxPrice ติดลบ (คาดหวังรหัส 400)
+GET {{host}}/menus?maxPrice=-10
+
+### 9. [ข้อมูลผิด 2] สร้างรายการใหม่ที่ spicyLevel เกิน 5 (คาดหวังรหัส 400)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "พริกเผ็ดมาก",
+  "shop": "ร้านลุงชัย",
+  "category": "noodle",
+  "price": 45,
+  "spicyLevel": 9
+}
+
+### 10. [ไม่พบข้อมูล] ระบุ id ที่ไม่มีอยู่จริง (คาดหวังรหัส 404)
+GET {{host}}/menus/99
